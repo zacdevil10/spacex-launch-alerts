@@ -45,7 +45,9 @@ export async function testSend(request: Request, env: Env, now: number, fetcher:
     }
     launchId = launch.id;
     name = launch.name;
-    net = Date.parse(launch.net);
+    // The app shows each launch, type and time once and drops repeats. Moving the time by up to
+    // 59 seconds makes every test send a new alert while showing the same hour and minute.
+    net = Math.floor(Date.parse(launch.net) / 60_000) * 60_000 + (Math.floor(now / 1000) % 60) * 1000;
   }
 
   const payload: AlertPayload = {

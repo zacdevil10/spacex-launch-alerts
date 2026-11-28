@@ -154,6 +154,10 @@ describe("POST /test", () => {
       net: "2026-11-29T04:39:00Z",
     });
 
+    // A second send a few seconds later has a new time, so the app doesn't drop it as a repeat.
+    await testSend(request.clone(), secret, NET - 2 * 60 * MINUTE + 7_000, google.fetch);
+    expect(google.messages[1].body.message.data.net).toBe("2026-11-29T04:39:07Z");
+
     const missing = new Request("https://worker.example/test?type=scrub&launch=nope", {
       method: "POST",
       headers: { "X-Test-Secret": "right" },

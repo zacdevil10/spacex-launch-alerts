@@ -42,7 +42,8 @@ the 20 most recent alerts. It is public and holds only public launch data.
 `POST /test?type=reminder|scrub|new_date` sends a sample alert, to the `staging-` topics only,
 so a dev build can be tested without waiting for a launch. Add `&launch=next` to use the soonest
 upcoming launch the Worker has stored (or `&launch=<id>` for a given one), so tapping the alert
-opens a real launch page. It needs the header
+opens a real launch page. The app shows each alert once, so these sends shift the time by a few
+seconds to count as new. It needs the header
 `X-Test-Secret: <TEST_SECRET>` and is off when `TEST_SECRET` isn't set.
 
 ## Development
