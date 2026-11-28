@@ -26,7 +26,9 @@ change both repos together.
 - **`new_date`**: the launch moved by an hour or more, the old or new time is within 14 days, and
   the new time is known to the hour or better. Sent to `all-changes`. Expires after 6 hours.
 
-Staging sends the same messages to `staging-all-t1h` and `staging-all-changes`.
+Staging sends the same messages to `staging-all-t1h` and `staging-all-changes`. `POST /test`
+sends a sample to the staging topics with `launch_id` set to `test-launch`, which matches no real
+launch, so the app should open its launch list for it.
 
 ## Changing the format
 

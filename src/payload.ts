@@ -1,4 +1,5 @@
 import type { Change } from "./diff";
+import type { Launch } from "./model";
 
 /** Bumped whenever a field is added, removed or changes meaning. The app drops unknown versions. */
 export const PAYLOAD_VERSION = 1;
@@ -30,7 +31,18 @@ export function changePayload(change: Change & { type: "scrub" | "new_date" }, n
     name: change.launch.name,
     net: toIso(change.launch.net),
     old_net: toIso(change.oldNet),
-    sent_at: new Date(now).toISOString(),
+    sent_at: new Date(now).toISOString().replace(/\.\d{3}Z$/, "Z"),
+  };
+}
+
+export function reminderPayload(launch: Launch, now: number): AlertPayload {
+  return {
+    v: String(PAYLOAD_VERSION),
+    type: "reminder",
+    launch_id: launch.id,
+    name: launch.name,
+    net: toIso(launch.net),
+    sent_at: new Date(now).toISOString().replace(/\.\d{3}Z$/, "Z"),
   };
 }
 

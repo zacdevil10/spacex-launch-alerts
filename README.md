@@ -27,12 +27,21 @@ Each poll is compared with the last one kept in D1. Scrubs and new dates become 
 shifts under an hour are recorded for future Plus alerts but not sent. After a `429` the Worker
 waits for the `Retry-After` time.
 
-**Dry run.** While `DRY_RUN` is `"true"` (the default everywhere for now) alerts are logged and
-stored but never sent. Production runs this way first, against the real API, to check whether the
+The reminder is recorded when a Go launch with a time to the minute is between 55 and 60 minutes
+away, and expires at launch time. Changes expire after 6 hours. Each alert is stored first and sent
+from the database, so a failed send (FCM `429` or `5xx`) is retried on the next run for up to 30
+minutes. A rejected message is marked failed and not retried.
+
+**Dry run.** While `DRY_RUN` is `"true"` alerts are logged and stored but never sent. Staging
+sends; production stays in dry run for now. Production runs this way first, against the real API, to check whether the
 free limit of 15 calls an hour holds up from Cloudflare's shared IP addresses.
 
 `GET /status` shows the last poll, poll and throttle counts for the last day and fortnight, and
 the 20 most recent alerts. It is public and holds only public launch data.
+
+`POST /test?type=reminder|scrub|new_date` sends a sample alert, to the `staging-` topics only,
+so a dev build can be tested without waiting for a launch. It needs the header
+`X-Test-Secret: <TEST_SECRET>` and is off when `TEST_SECRET` isn't set.
 
 ## Development
 
@@ -52,6 +61,11 @@ This repo is public, so secrets never go in it.
 - For `npm run dev`, copy `.dev.vars.example` to `.dev.vars` on your own machine. `.dev.vars` is
   ignored by git.
 - Worker secrets are set with `npx wrangler secret put <NAME> --env <staging|production>`:
+  - `FCM_SERVICE_ACCOUNT`: the whole JSON key of a Firebase service account (Firebase console,
+    Project settings, Service accounts, Generate new private key). Pipe the file in rather than
+    pasting it: `npx wrangler secret put FCM_SERVICE_ACCOUNT --env staging < key.json`, then
+    delete the downloaded file. Without it alerts wait in the database unsent.
+  - `TEST_SECRET`: any long random string, for `POST /test`. Optional.
   - `LL_API_KEY`, optional. Without it the Worker uses the free API.
 - Deploy credentials are GitHub Actions secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 - Turn on secret scanning and push protection under Settings, Code security.

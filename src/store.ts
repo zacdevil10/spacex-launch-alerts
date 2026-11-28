@@ -12,6 +12,24 @@ interface LaunchRow {
   rocket_config_id: number | null;
 }
 
+export interface RecentAlert {
+  launch_id: string;
+  type: string;
+  net: string;
+  topic: string | null;
+  created_at: string;
+  sent_at: string | null;
+  error: string | null;
+}
+
+export interface UnsentAlert {
+  launch_id: string;
+  type: string;
+  net: string;
+  topic: string;
+  payload: string;
+}
+
 export interface AlertRecord {
   launchId: string;
   type: string;
@@ -79,6 +97,52 @@ export class Store {
     return result.meta.changes > 0;
   }
 
+  /** Alerts with a topic that haven't been sent, oldest first, created since [since]. */
+  async unsentAlerts(since: number): Promise<UnsentAlert[]> {
+    const { results } = await this.db
+      .prepare(
+        `SELECT launch_id, type, net, topic, payload FROM alerts
+         WHERE sent_at IS NULL AND error IS NULL AND topic IS NOT NULL AND created_at >= ?
+         ORDER BY created_at`,
+      )
+      .bind(iso(since))
+      .all<UnsentAlert>();
+    return results;
+  }
+
+  async markSent(alert: Pick<UnsentAlert, "launch_id" | "type" | "net">, now: number): Promise<void> {
+    await this.db
+      .prepare("UPDATE alerts SET sent_at = ? WHERE launch_id = ? AND type = ? AND net = ?")
+      .bind(iso(now), alert.launch_id, alert.type, alert.net)
+      .run();
+  }
+
+  async markFailed(alert: Pick<UnsentAlert, "launch_id" | "type" | "net">, error: string): Promise<void> {
+    await this.db
+      .prepare("UPDATE alerts SET error = ? WHERE launch_id = ? AND type = ? AND net = ?")
+      .bind(error.slice(0, 500), alert.launch_id, alert.type, alert.net)
+      .run();
+  }
+
+  async getCached(key: string, now: number): Promise<string | null> {
+    const row = await this.db
+      .prepare("SELECT value FROM cache WHERE key = ? AND expires_at > ?")
+      .bind(key, iso(now))
+      .first<{ value: string }>();
+    return row?.value ?? null;
+  }
+
+  async putCached(key: string, value: string, expiresAt: number): Promise<void> {
+    await this.db
+      .prepare("INSERT INTO cache (key, value, expires_at) VALUES (?, ?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value, expires_at = excluded.expires_at")
+      .bind(key, value, iso(expiresAt))
+      .run();
+  }
+
+  async deleteCached(key: string): Promise<void> {
+    await this.db.prepare("DELETE FROM cache WHERE key = ?").bind(key).run();
+  }
+
   /** Keeps 30 days of polls and 90 days of alerts. */
   async prune(now: number): Promise<void> {
     await this.db.batch([
@@ -107,11 +171,11 @@ export class Store {
     };
   }
 
-  async recentAlerts(limit: number): Promise<{ launch_id: string; type: string; net: string; topic: string | null; created_at: string; sent_at: string | null }[]> {
+  async recentAlerts(limit: number): Promise<RecentAlert[]> {
     const { results } = await this.db
-      .prepare("SELECT launch_id, type, net, topic, created_at, sent_at FROM alerts ORDER BY created_at DESC LIMIT ?")
+      .prepare("SELECT launch_id, type, net, topic, created_at, sent_at, error FROM alerts ORDER BY created_at DESC LIMIT ?")
       .bind(limit)
-      .all<{ launch_id: string; type: string; net: string; topic: string | null; created_at: string; sent_at: string | null }>();
+      .all<RecentAlert>();
     return results;
   }
 }

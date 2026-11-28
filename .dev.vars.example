@@ -1,3 +1,7 @@
 # Copy to .dev.vars on your own machine for `wrangler dev`. Never commit .dev.vars.
 # Optional: a Launch Library API key. Leave unset to use the free API.
 LL_API_KEY=
+# The Firebase service account key file's JSON, on one line. Needed to send alerts.
+FCM_SERVICE_ACCOUNT=
+# Any long random string. Turns on POST /test.
+TEST_SECRET=

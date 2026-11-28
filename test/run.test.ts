@@ -44,7 +44,7 @@ describe("tick", () => {
       old_net: "2026-11-29T04:39:00Z",
     });
     expect(log).toHaveBeenCalledOnce();
-    expect(JSON.parse(log.mock.calls[0][0] as string)).toMatchObject({ event: "would_send", topic: "staging-all-changes" });
+    expect(JSON.parse(log.mock.calls[0][0] as string)).toMatchObject({ event: "alert", dryRun: true, topic: "staging-all-changes" });
 
     // Seen again unchanged: no second alert.
     await tick(env, now + 10 * MINUTE, fakeFetch(json(scrubbed)));

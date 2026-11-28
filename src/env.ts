@@ -8,4 +8,11 @@ export interface Env {
   TOPIC_PREFIX: string;
   /** Optional Launch Library API key, set with `wrangler secret put LL_API_KEY`. */
   LL_API_KEY?: string;
+  /**
+   * The Firebase service account key file's JSON, set with `wrangler secret put FCM_SERVICE_ACCOUNT`.
+   * Needed to send. Without it the Worker records alerts but can't send them.
+   */
+  FCM_SERVICE_ACCOUNT?: string;
+  /** Shared secret for POST /test, set with `wrangler secret put TEST_SECRET`. Unset turns /test off. */
+  TEST_SECRET?: string;
 }
