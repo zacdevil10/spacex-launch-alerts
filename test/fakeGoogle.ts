@@ -35,7 +35,9 @@ export function fakeGoogle(fallback?: typeof fetch): FakeGoogle {
     tokenRequests: 0,
     messages: [],
     fcmStatuses: [],
-    fetch: (async (input: RequestInfo | URL, init?: RequestInit) => {
+    // Like the Workers runtime's fetch, it refuses to be called as a method of another object.
+    fetch: (async function (this: unknown, input: RequestInfo | URL, init?: RequestInit) {
+      if (this !== undefined && this !== globalThis) throw new TypeError("Illegal invocation");
       const request = new Request(input, init);
       if (request.url === "https://oauth2.googleapis.com/token") {
         google.tokenRequests++;
