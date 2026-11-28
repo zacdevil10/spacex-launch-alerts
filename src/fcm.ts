@@ -2,7 +2,6 @@ import type { Store } from "./store";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const SCOPE = "https://www.googleapis.com/auth/firebase.messaging";
-const TOKEN_CACHE_KEY = "fcm_access_token";
 
 export interface ServiceAccount {
   project_id: string;
@@ -44,12 +43,20 @@ export class FcmClient {
     this.fetcher = (input, init) => fetcher(input, init);
   }
 
+  /**
+   * The access token belongs to one service account, so the cache is keyed by it: after the
+   * FCM_SERVICE_ACCOUNT secret changes, a token for the old account is never reused.
+   */
+  private get tokenCacheKey(): string {
+    return `fcm_access_token:${this.account.project_id}:${this.account.client_email}`;
+  }
+
   /** Sends a data-only, high-priority message to a topic. */
   async sendToTopic(topic: string, data: Record<string, string>, ttlSeconds: number, now: number): Promise<SendResult> {
     const first = await this.post(await this.accessToken(now), topic, data, ttlSeconds);
     if (first.status !== 401) return first.result;
     // The cached token was revoked or expired early: get a new one and try once more.
-    await this.store.deleteCached(TOKEN_CACHE_KEY);
+    await this.store.deleteCached(this.tokenCacheKey);
     return (await this.post(await this.accessToken(now), topic, data, ttlSeconds)).result;
   }
 
@@ -79,7 +86,7 @@ export class FcmClient {
   }
 
   private async accessToken(now: number): Promise<string> {
-    const cached = await this.store.getCached(TOKEN_CACHE_KEY, now);
+    const cached = await this.store.getCached(this.tokenCacheKey, now);
     if (cached) return cached;
 
     const assertion = await signJwt(this.account, now);
@@ -92,7 +99,7 @@ export class FcmClient {
     const { access_token, expires_in } = await response.json<{ access_token: string; expires_in: number }>();
     // Keep a 5 minute margin before Google's expiry (normally an hour).
     const lifetimeMs = Math.max(60, (expires_in ?? 3600) - 300) * 1000;
-    await this.store.putCached(TOKEN_CACHE_KEY, access_token, now + lifetimeMs);
+    await this.store.putCached(this.tokenCacheKey, access_token, now + lifetimeMs);
     return access_token;
   }
 }
