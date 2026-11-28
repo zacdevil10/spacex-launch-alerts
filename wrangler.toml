@@ -32,8 +32,9 @@ name = "spacex-launch-alerts-staging"
 [env.staging.triggers]
 crons = ["* * * * *"]
 
+# Staging sends for real, to staging- topics only, once FCM_SERVICE_ACCOUNT is set.
 [env.staging.vars]
-DRY_RUN = "true"
+DRY_RUN = "false"
 LL_BASE_URL = "https://lldev.thespacedevs.com/2.3.0/"
 TOPIC_PREFIX = "staging-"
 

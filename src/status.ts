@@ -1,4 +1,5 @@
 import type { Env } from "./env";
+import { parseServiceAccount } from "./fcm";
 import { Store } from "./store";
 
 /**
@@ -16,6 +17,7 @@ export async function status(env: Env, now: number): Promise<Response> {
   const body = {
     dryRun: env.DRY_RUN === "true",
     usingApiKey: Boolean(env.LL_API_KEY),
+    canSend: parseServiceAccount(env.FCM_SERVICE_ACCOUNT) !== null,
     lastPoll: lastPoll ? { at: new Date(lastPoll.at).toISOString(), httpStatus: lastPoll.httpStatus } : null,
     lastSuccessfulPoll: fortnight.lastSuccess,
     last24h: day,
