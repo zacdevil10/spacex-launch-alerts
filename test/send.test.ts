@@ -138,6 +138,29 @@ describe("POST /test", () => {
     });
   });
 
+  it("can use the next stored launch, so a tap opens a real launch", async () => {
+    await tick({ ...live, DRY_RUN: "true" }, NET - 3 * 60 * MINUTE, fakeGoogle(launchLibrary()).fetch);
+    const google = fakeGoogle();
+    const secret = { ...live, TEST_SECRET: "right" };
+    const request = new Request("https://worker.example/test?type=reminder&launch=next", {
+      method: "POST",
+      headers: { "X-Test-Secret": "right" },
+    });
+    const response = await testSend(request, secret, NET - 2 * 60 * MINUTE, google.fetch);
+    expect(response.status).toBe(200);
+    expect(google.messages[0].body.message.data).toMatchObject({
+      launch_id: "b0d27def-0a88-44c3-a947-1fd5b8503e2c",
+      name: "Falcon 9 Block 5 | USSF-380",
+      net: "2026-11-29T04:39:00Z",
+    });
+
+    const missing = new Request("https://worker.example/test?type=scrub&launch=nope", {
+      method: "POST",
+      headers: { "X-Test-Secret": "right" },
+    });
+    expect((await testSend(missing, secret, NET, google.fetch)).status).toBe(404);
+  });
+
   it("rejects an unknown type", async () => {
     expect((await testSend(post("right", "landing"), { ...live, TEST_SECRET: "right" }, NET)).status).toBe(400);
   });

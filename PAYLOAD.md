@@ -28,7 +28,8 @@ change both repos together.
 
 Staging sends the same messages to `staging-all-t1h` and `staging-all-changes`. `POST /test`
 sends a sample to the staging topics with `launch_id` set to `test-launch`, which matches no real
-launch, so the app should open its launch list for it.
+launch, so the app should open its launch list for it. With `launch=next` it uses a real stored
+launch instead.
 
 ## Changing the format
 
