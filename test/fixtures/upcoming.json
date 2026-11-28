@@ -1,0 +1,257 @@
+{
+  "count": 67,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": "b0d27def-0a88-44c3-a947-1fd5b8503e2c",
+      "name": "Falcon 9 Block 5 | USSF-380",
+      "status": {
+        "id": 1,
+        "name": "Go for Launch",
+        "abbrev": "Go"
+      },
+      "last_updated": "2026-11-20T21:29:36Z",
+      "net": "2026-11-29T04:39:00Z",
+      "net_precision": {
+        "id": 1,
+        "name": "Minute",
+        "abbrev": "MIN"
+      },
+      "window_start": "2026-11-29T04:39:00Z",
+      "window_end": "2026-11-29T08:39:00Z",
+      "rocket": {
+        "id": 9302,
+        "configuration": {
+          "id": 164,
+          "name": "Falcon 9"
+        }
+      }
+    },
+    {
+      "id": "d74afbc7-0de5-491c-be05-4e9c31f736ac",
+      "name": "Falcon 9 Block 5 | Cygnus CRS-2 NG-25",
+      "status": {
+        "id": 1,
+        "name": "Go for Launch",
+        "abbrev": "Go"
+      },
+      "last_updated": "2026-11-20T17:43:33Z",
+      "net": "2026-11-29T15:50:00Z",
+      "net_precision": {
+        "id": 1,
+        "name": "Minute",
+        "abbrev": "MIN"
+      },
+      "window_start": "2026-11-29T15:50:00Z",
+      "window_end": "2026-11-29T15:50:00Z",
+      "rocket": {
+        "id": 7754,
+        "configuration": {
+          "id": 164,
+          "name": "Falcon 9"
+        }
+      }
+    },
+    {
+      "id": "8bf5f61e-a7e1-41e6-aede-7b87e4beebab",
+      "name": "Falcon 9 Block 5 | CHORUS",
+      "status": {
+        "id": 2,
+        "name": "To Be Determined",
+        "abbrev": "TBD"
+      },
+      "last_updated": "2026-11-05T18:00:50Z",
+      "net": "2026-12-31T00:00:00Z",
+      "net_precision": {
+        "id": 7,
+        "name": "Month",
+        "abbrev": "M"
+      },
+      "window_start": "2026-12-31T00:00:00Z",
+      "window_end": "2026-12-31T00:00:00Z",
+      "rocket": {
+        "id": 8100,
+        "configuration": {
+          "id": 164,
+          "name": "Falcon 9"
+        }
+      }
+    },
+    {
+      "id": "e61d353c-db55-4a57-8184-0fab187231e6",
+      "name": "Falcon 9 Block 5 | Globalstar 2-R Mission 2 (x 9)",
+      "status": {
+        "id": 2,
+        "name": "To Be Determined",
+        "abbrev": "TBD"
+      },
+      "last_updated": "2026-11-05T18:03:47Z",
+      "net": "2026-12-31T00:00:00Z",
+      "net_precision": {
+        "id": 7,
+        "name": "Month",
+        "abbrev": "M"
+      },
+      "window_start": "2026-12-31T00:00:00Z",
+      "window_end": "2026-12-31T00:00:00Z",
+      "rocket": {
+        "id": 8655,
+        "configuration": {
+          "id": 164,
+          "name": "Falcon 9"
+        }
+      }
+    },
+    {
+      "id": "56ca6058-7ccc-4ec0-b1b0-fb49f3bfee49",
+      "name": "Falcon 9 Block 5 | NROL-195",
+      "status": {
+        "id": 2,
+        "name": "To Be Determined",
+        "abbrev": "TBD"
+      },
+      "last_updated": "2026-11-20T18:32:25Z",
+      "net": "2026-12-31T00:00:00Z",
+      "net_precision": {
+        "id": 7,
+        "name": "Month",
+        "abbrev": "M"
+      },
+      "window_start": "2026-12-31T00:00:00Z",
+      "window_end": "2026-12-31T00:00:00Z",
+      "rocket": {
+        "id": 9283,
+        "configuration": {
+          "id": 164,
+          "name": "Falcon 9"
+        }
+      }
+    },
+    {
+      "id": "b0dc988c-ea4a-423f-81b6-6b0fbe7cc17c",
+      "name": "Falcon 9 Block 5 | OneWeb 21",
+      "status": {
+        "id": 2,
+        "name": "To Be Determined",
+        "abbrev": "TBD"
+      },
+      "last_updated": "2026-11-20T18:32:42Z",
+      "net": "2026-12-31T00:00:00Z",
+      "net_precision": {
+        "id": 7,
+        "name": "Month",
+        "abbrev": "M"
+      },
+      "window_start": "2026-12-31T00:00:00Z",
+      "window_end": "2026-12-31T00:00:00Z",
+      "rocket": {
+        "id": 9266,
+        "configuration": {
+          "id": 164,
+          "name": "Falcon 9"
+        }
+      }
+    },
+    {
+      "id": "71df1dd0-d658-4762-b0bc-0fca6886aea7",
+      "name": "Falcon 9 Block 5 | SDA Tranche 2 Transport Layer D",
+      "status": {
+        "id": 2,
+        "name": "To Be Determined",
+        "abbrev": "TBD"
+      },
+      "last_updated": "2026-10-17T08:28:07Z",
+      "net": "2026-12-31T00:00:00Z",
+      "net_precision": {
+        "id": 7,
+        "name": "Month",
+        "abbrev": "M"
+      },
+      "window_start": "2026-12-31T00:00:00Z",
+      "window_end": "2026-12-31T00:00:00Z",
+      "rocket": {
+        "id": 8582,
+        "configuration": {
+          "id": 164,
+          "name": "Falcon 9"
+        }
+      }
+    },
+    {
+      "id": "71ed4649-8d71-42e8-8548-d42ffa2c5a6e",
+      "name": "Falcon 9 Block 5 | SDA Tranche 2 Transport Layer E",
+      "status": {
+        "id": 2,
+        "name": "To Be Determined",
+        "abbrev": "TBD"
+      },
+      "last_updated": "2026-10-17T08:28:47Z",
+      "net": "2026-12-31T00:00:00Z",
+      "net_precision": {
+        "id": 7,
+        "name": "Month",
+        "abbrev": "M"
+      },
+      "window_start": "2026-12-31T00:00:00Z",
+      "window_end": "2026-12-31T00:00:00Z",
+      "rocket": {
+        "id": 8583,
+        "configuration": {
+          "id": 164,
+          "name": "Falcon 9"
+        }
+      }
+    },
+    {
+      "id": "3cdb9dee-b5cb-406c-bbd1-06a219930fb7",
+      "name": "Falcon 9 Block 5 | Starlink Group 15-21",
+      "status": {
+        "id": 2,
+        "name": "To Be Determined",
+        "abbrev": "TBD"
+      },
+      "last_updated": "2026-11-20T18:33:02Z",
+      "net": "2026-12-31T00:00:00Z",
+      "net_precision": {
+        "id": 7,
+        "name": "Month",
+        "abbrev": "M"
+      },
+      "window_start": "2026-12-31T00:00:00Z",
+      "window_end": "2026-12-31T00:00:00Z",
+      "rocket": {
+        "id": 9282,
+        "configuration": {
+          "id": 164,
+          "name": "Falcon 9"
+        }
+      }
+    },
+    {
+      "id": "11b218b1-5e40-4b9d-854e-50320299239d",
+      "name": "Falcon 9 Block 5 | BlueBird 14-16 (Block 2 #9-11)",
+      "status": {
+        "id": 2,
+        "name": "To Be Determined",
+        "abbrev": "TBD"
+      },
+      "last_updated": "2026-10-15T12:12:53Z",
+      "net": "2026-12-31T00:00:00Z",
+      "net_precision": {
+        "id": 11,
+        "name": "Quarter 4",
+        "abbrev": "Q4"
+      },
+      "window_start": "2026-12-31T00:00:00Z",
+      "window_end": "2026-12-31T00:00:00Z",
+      "rocket": {
+        "id": 9275,
+        "configuration": {
+          "id": 164,
+          "name": "Falcon 9"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+// Tunable thresholds. Plus alerts will add their own rules alongside these.
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+/** A launch time change smaller than this is a "small shift" (Plus only), not a new date. */
+export const SHIFT_THRESHOLD_MS = 1 * HOUR;
+
+/** A launch that moves later while on hold, or within this long of its old time, was scrubbed. */
+export const SCRUB_WINDOW_MS = 3 * HOUR;
+
+/** New-date alerts only for launches whose old or new time is within this long. */
+export const NEW_DATE_HORIZON_MS = 14 * DAY;
+
+/** How often to poll Launch Library, by how soon the next launch with a firm time is. */
+export const POLL_INTERVALS = {
+  /** Next launch under 1 hour away, past its time but not launched, or on hold. */
+  imminentMs: 5 * MINUTE,
+  /** Next launch 1 to 6 hours away. */
+  soonMs: 10 * MINUTE,
+  /** Otherwise. */
+  idleMs: 15 * MINUTE,
+} as const;
+export const IMMINENT_WITHIN_MS = 1 * HOUR;
+export const SOON_WITHIN_MS = 6 * HOUR;
+
+/** The cron runs every minute; allow for it firing a little early. */
+export const SCHEDULE_SLACK_MS = 30_000;
+
+/** Launch Library query: the same SpaceX launches the app shows. */
+export const UPCOMING_QUERY = "launches/upcoming/?mode=normal&limit=25&search=SpaceX";
+
+/** Free topics. Plus topics will follow the pattern plus-<rocket>-<kind>. */
+export const Topics = {
+  changes: "all-changes",
+  reminders: "all-t1h",
+} as const;
+
+export const USER_AGENT = "spacex-launch-alerts (+https://github.com/zacdevil10/spacex-launch-alerts)";

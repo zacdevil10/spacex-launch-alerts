@@ -1,0 +1,3 @@
+# Copy to .dev.vars on your own machine for `wrangler dev`. Never commit .dev.vars.
+# Optional: a Launch Library API key. Leave unset to use the free API.
+LL_API_KEY=
