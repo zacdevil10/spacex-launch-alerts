@@ -1,0 +1,65 @@
+# Cloudflare Worker that watches Launch Library and sends launch alerts.
+# Nothing in this file is secret. Secrets (LL_API_KEY, and the FCM service account from PR 2)
+# are set with `wrangler secret put <NAME> --env <env>` and never committed.
+name = "spacex-launch-alerts"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Runs every minute. Most runs make no Launch Library call: see src/schedule.ts.
+[triggers]
+crons = ["* * * * *"]
+
+# Local development and tests. `wrangler dev` uses a local D1 database.
+[vars]
+DRY_RUN = "true"
+LL_BASE_URL = "https://lldev.thespacedevs.com/2.3.0/"
+TOPIC_PREFIX = "staging-"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "spacex-launch-alerts-local"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[observability]
+enabled = true
+
+# Staging: Launch Library's dev server and staging- topics, so tests never reach real users.
+[env.staging]
+name = "spacex-launch-alerts-staging"
+
+[env.staging.triggers]
+crons = ["* * * * *"]
+
+[env.staging.vars]
+DRY_RUN = "true"
+LL_BASE_URL = "https://lldev.thespacedevs.com/2.3.0/"
+TOPIC_PREFIX = "staging-"
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "spacex-launch-alerts-staging"
+# Replace with the id printed by `wrangler d1 create spacex-launch-alerts-staging`.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Production: the real Launch Library API. DRY_RUN stays "true" until sending is switched on,
+# which is how the free API is checked for throttling before any alert goes out.
+[env.production]
+name = "spacex-launch-alerts"
+
+[env.production.triggers]
+crons = ["* * * * *"]
+
+[env.production.vars]
+DRY_RUN = "true"
+LL_BASE_URL = "https://ll.thespacedevs.com/2.3.0/"
+TOPIC_PREFIX = ""
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "spacex-launch-alerts"
+# Replace with the id printed by `wrangler d1 create spacex-launch-alerts`.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
