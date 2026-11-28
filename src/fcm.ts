@@ -32,11 +32,17 @@ export type SendResult =
  * normally does no signing at all, which keeps it inside the free plan's CPU limit.
  */
 export class FcmClient {
+  private readonly fetcher: typeof fetch;
+
   constructor(
     private readonly account: ServiceAccount,
     private readonly store: Store,
-    private readonly fetcher: typeof fetch = fetch,
-  ) {}
+    fetcher: typeof fetch = fetch,
+  ) {
+    // Called as a plain function: the Workers runtime throws "Illegal invocation" when its
+    // global fetch is called as a method of another object, as this.fetcher(...) would.
+    this.fetcher = (input, init) => fetcher(input, init);
+  }
 
   /** Sends a data-only, high-priority message to a topic. */
   async sendToTopic(topic: string, data: Record<string, string>, ttlSeconds: number, now: number): Promise<SendResult> {
