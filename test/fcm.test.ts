@@ -68,6 +68,17 @@ describe("FcmClient", () => {
     expect(google.tokenRequests).toBe(2);
   });
 
+  it("doesn't reuse another service account's token after the key changes", async () => {
+    const { account } = await fakeServiceAccount();
+    const other = { ...account, project_id: "spacex-other", client_email: "alerts@spacex-other.iam.gserviceaccount.com" };
+    const google = fakeGoogle();
+    const store = new Store(env.DB);
+    await new FcmClient(account, store, google.fetch).sendToTopic("t", {}, 60, NOW);
+    await new FcmClient(other, store, google.fetch).sendToTopic("t", {}, 60, NOW + 60_000);
+    expect(google.tokenRequests).toBe(2);
+    expect(google.messages.map((m) => m.auth)).toEqual(["Bearer token-1", "Bearer token-2"]);
+  });
+
   it("gets a new token and retries once after a 401", async () => {
     const { account } = await fakeServiceAccount();
     const google = fakeGoogle();
