@@ -13,6 +13,7 @@ crons = ["* * * * *"]
 # Local development and tests. `wrangler dev` uses a local D1 database.
 [vars]
 DRY_RUN = "true"
+ENV_NAME = "local"
 LL_BASE_URL = "https://lldev.thespacedevs.com/2.3.0/"
 TOPIC_PREFIX = "staging-"
 
@@ -21,6 +22,11 @@ binding = "DB"
 database_name = "spacex-launch-alerts-local"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
+
+# Health emails (see README.md, Health alerts). The addresses are secrets, not listed here,
+# because this repo is public: HEALTH_EMAIL_FROM and HEALTH_EMAIL_TO.
+[[send_email]]
+name = "HEALTH_EMAIL"
 
 [observability]
 enabled = true
@@ -35,6 +41,7 @@ crons = ["* * * * *"]
 # Staging sends for real, to staging- topics only, once FCM_SERVICE_ACCOUNT is set.
 [env.staging.vars]
 DRY_RUN = "false"
+ENV_NAME = "staging"
 LL_BASE_URL = "https://lldev.thespacedevs.com/2.3.0/"
 TOPIC_PREFIX = "staging-"
 
@@ -43,6 +50,9 @@ binding = "DB"
 database_name = "spacex-launch-alerts-staging"
 database_id = "b184ccd2-d034-41b3-96b2-5174ebc490e7"
 migrations_dir = "migrations"
+
+[[env.staging.send_email]]
+name = "HEALTH_EMAIL"
 
 # Production: the real Launch Library API. DRY_RUN stays "true" until sending is switched on,
 # which is how the free API is checked for throttling before any alert goes out.
@@ -54,6 +64,7 @@ crons = ["* * * * *"]
 
 [env.production.vars]
 DRY_RUN = "true"
+ENV_NAME = "production"
 LL_BASE_URL = "https://ll.thespacedevs.com/2.3.0/"
 TOPIC_PREFIX = ""
 
@@ -62,3 +73,6 @@ binding = "DB"
 database_name = "spacex-launch-alerts"
 database_id = "57604ada-7321-4b67-87ef-ca9fca162025"
 migrations_dir = "migrations"
+
+[[env.production.send_email]]
+name = "HEALTH_EMAIL"

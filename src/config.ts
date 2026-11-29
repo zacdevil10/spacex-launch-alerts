@@ -25,6 +25,23 @@ export const CHANGE_TTL_MS = 6 * HOUR;
 /** Unsent alerts are retried on each run for this long, then given up on. */
 export const SEND_RETRY_WINDOW_MS = 30 * MINUTE;
 
+/** Requests to Launch Library, Google and FCM are abandoned after this long and retried next run. */
+export const FETCH_TIMEOUT_MS = 10_000;
+
+/** Health: polling is "stuck" when no poll has succeeded for this long. The slowest schedule is 15 minutes. */
+export const POLL_STALE_MS = 2 * HOUR;
+
+/** Health: an alert that failed to send counts as a problem for this long. */
+export const SEND_FAILURE_LOOKBACK_MS = 6 * HOUR;
+
+/** Health: while a problem lasts, remind this often. */
+export const HEALTH_REMINDER_MS = 24 * HOUR;
+
+/** Health: if the health email itself couldn't be sent, try again after this long. */
+export const HEALTH_RETRY_MS = 15 * MINUTE;
+
+export const HEALTH_EMAIL_TIMEOUT_MS = 5_000;
+
 /** Test sends always go to staging topics, whichever environment receives them. */
 export const TEST_TOPIC_PREFIX = "staging-";
 

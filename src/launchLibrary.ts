@@ -1,4 +1,4 @@
-import { UPCOMING_QUERY, USER_AGENT } from "./config";
+import { FETCH_TIMEOUT_MS, UPCOMING_QUERY, USER_AGENT } from "./config";
 import type { Launch } from "./model";
 
 export type FetchResult =
@@ -10,13 +10,14 @@ export async function fetchUpcoming(
   baseUrl: string,
   apiKey: string | undefined,
   fetcher: typeof fetch = fetch,
+  timeoutMs: number = FETCH_TIMEOUT_MS,
 ): Promise<FetchResult> {
   const headers: Record<string, string> = { "User-Agent": USER_AGENT, Accept: "application/json" };
   if (apiKey) headers.Authorization = `Token ${apiKey}`;
 
   let response: Response;
   try {
-    response = await fetcher(baseUrl + UPCOMING_QUERY, { headers });
+    response = await fetcher(baseUrl + UPCOMING_QUERY, { headers, signal: AbortSignal.timeout(timeoutMs) });
   } catch (e) {
     return { ok: false, httpStatus: 0, retryAfterSeconds: null, error: String(e) };
   }

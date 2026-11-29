@@ -1,3 +1,4 @@
+import { FETCH_TIMEOUT_MS } from "./config";
 import type { Store } from "./store";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
@@ -37,6 +38,7 @@ export class FcmClient {
     private readonly account: ServiceAccount,
     private readonly store: Store,
     fetcher: typeof fetch = fetch,
+    private readonly timeoutMs: number = FETCH_TIMEOUT_MS,
   ) {
     // Called as a plain function: the Workers runtime throws "Illegal invocation" when its
     // global fetch is called as a method of another object, as this.fetcher(...) would.
@@ -75,6 +77,7 @@ export class FcmClient {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify(body),
+        signal: AbortSignal.timeout(this.timeoutMs),
       });
     } catch (e) {
       return { status: 0, result: { ok: false, status: 0, retry: true, error: String(e) } as SendResult };
@@ -94,6 +97,7 @@ export class FcmClient {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }),
+      signal: AbortSignal.timeout(this.timeoutMs),
     });
     if (!response.ok) throw new Error(`Google token request failed: HTTP ${response.status}`);
     const { access_token, expires_in } = await response.json<{ access_token: string; expires_in: number }>();

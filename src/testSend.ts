@@ -1,6 +1,7 @@
 import { Topics, TEST_TOPIC_PREFIX } from "./config";
 import type { Env } from "./env";
 import { FcmClient, parseServiceAccount } from "./fcm";
+import { emailConfigured, emailNotifier } from "./health";
 import { type AlertPayload, PAYLOAD_VERSION } from "./payload";
 import { Store } from "./store";
 import { isFinished } from "./model";
@@ -9,6 +10,7 @@ const TYPES = ["reminder", "scrub", "new_date"] as const;
 
 /**
  * POST /test?type=reminder|scrub|new_date[&launch=next|<id>] sends one sample alert, for testing
+ * (and ?type=health one sample health email)
  * the app without waiting for a launch. It needs the X-Test-Secret header to match TEST_SECRET, and it only ever
  * sends to staging- topics, so real users never get a test alert.
  */
@@ -19,6 +21,17 @@ export async function testSend(request: Request, env: Env, now: number, fetcher:
   }
 
   const type = new URL(request.url).searchParams.get("type") ?? "reminder";
+  // ?type=health sends a sample health email instead, to check that channel end to end.
+  if (type === "health") {
+    if (!emailConfigured(env)) {
+      return Response.json({ error: "health email is not set up: it needs the HEALTH_EMAIL binding, HEALTH_EMAIL_FROM and HEALTH_EMAIL_TO" }, { status: 503 });
+    }
+    const ok = await emailNotifier(env)(
+      `[${env.ENV_NAME || "unknown"}] Launch alerts: test health email`,
+      "This is a test. If you can read it, health emails from the launch alerts Worker reach you.",
+    );
+    return Response.json({ sent: ok }, { status: ok ? 200 : 502 });
+  }
   if (!TYPES.includes(type as (typeof TYPES)[number])) {
     return Response.json({ error: `type must be one of ${TYPES.join(", ")}` }, { status: 400 });
   }

@@ -171,6 +171,55 @@ export class Store {
     };
   }
 
+  /**
+   * Whether polling is stuck: nothing has succeeded since [since], and polling started before
+   * then. Reads only the recent rows through the polls_at index, so it can run every minute.
+   */
+  async pollHealth(since: number): Promise<{
+    stale: boolean;
+    recentPolls: number;
+    recentThrottled: number;
+    lastStatus: number | null;
+    lastSuccess: string | null;
+  }> {
+    const { results } = await this.db
+      .prepare("SELECT http_status FROM polls WHERE at >= ? ORDER BY at")
+      .bind(iso(since))
+      .all<{ http_status: number }>();
+    const healthy = { stale: false, recentPolls: results.length, recentThrottled: 0, lastStatus: null, lastSuccess: null };
+    if (results.some((r) => r.http_status === 200)) return healthy;
+    // A Worker that has only just started polling isn't stuck yet.
+    const older = await this.db.prepare("SELECT 1 AS found FROM polls WHERE at < ? LIMIT 1").bind(iso(since)).first();
+    if (!older) return healthy;
+    const success = await this.db
+      .prepare("SELECT at FROM polls WHERE at < ? AND http_status = 200 ORDER BY at DESC LIMIT 1")
+      .bind(iso(since))
+      .first<{ at: string }>();
+    return {
+      stale: true,
+      recentPolls: results.length,
+      recentThrottled: results.filter((r) => r.http_status === 429).length,
+      lastStatus: results.at(-1)?.http_status ?? null,
+      lastSuccess: success?.at ?? null,
+    };
+  }
+
+  /**
+   * Alerts created since [since] that FCM rejected, or that were still unsent when the retry
+   * window ran out (created before [givenUpBefore]).
+   */
+  async failedAlerts(since: number, givenUpBefore: number): Promise<{ count: number; lastError: string | null }> {
+    const row = await this.db
+      .prepare(
+        `SELECT COUNT(*) AS count, MAX(error) AS last_error FROM alerts
+         WHERE created_at >= ? AND topic IS NOT NULL
+           AND (error IS NOT NULL OR (sent_at IS NULL AND created_at < ?))`,
+      )
+      .bind(iso(since), iso(givenUpBefore))
+      .first<{ count: number; last_error: string | null }>();
+    return { count: row?.count ?? 0, lastError: row?.last_error ?? null };
+  }
+
   async recentAlerts(limit: number): Promise<RecentAlert[]> {
     const { results } = await this.db
       .prepare("SELECT launch_id, type, net, topic, created_at, sent_at, error FROM alerts ORDER BY created_at DESC LIMIT ?")
