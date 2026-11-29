@@ -52,6 +52,7 @@ seconds to count as new. It needs the header
 npm ci
 npm test            # Vitest inside the Workers runtime, with a local D1 database
 npm run typecheck
+npm run lint        # Biome: lint rules and formatting. npm run lint:fix applies the safe fixes
 npm run dev         # local Worker; trigger the cron with curl "http://localhost:8787/__scheduled"
 ```
 

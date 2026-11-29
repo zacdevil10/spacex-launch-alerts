@@ -1,7 +1,7 @@
 import { CHANGE_TTL_MS, SEND_RETRY_WINDOW_MS, Topics } from "./config";
 import { type Change, detectChanges, FREE_CHANGES } from "./diff";
 import type { Env } from "./env";
-import { FcmClient, parseServiceAccount } from "./fcm";
+import { FcmClient, parseServiceAccount, type SendResult } from "./fcm";
 import { fetchUpcoming } from "./launchLibrary";
 import type { Launch } from "./model";
 import { type AlertPayload, changePayload, reminderPayload } from "./payload";
@@ -97,7 +97,7 @@ async function sendUnsent(store: Store, env: Env, now: number, fetcher: typeof f
     const ttlMs = payload.type === "reminder" ? Date.parse(payload.net) - now : CHANGE_TTL_MS;
     if (ttlMs <= 0) continue; // The launch time has passed: a reminder now would be wrong.
 
-    let outcome;
+    let outcome: SendResult;
     try {
       outcome = await fcm.sendToTopic(alert.topic, { ...payload }, ttlMs / 1000, now);
     } catch (e) {
