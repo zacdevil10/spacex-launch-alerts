@@ -1,11 +1,13 @@
 import type { Env } from "./env";
+import { reportHealth } from "./health";
 import { tick } from "./run";
 import { status } from "./status";
 import { testSend } from "./testSend";
 
 export default {
   async scheduled(controller, env, ctx): Promise<void> {
-    ctx.waitUntil(tick(env, controller.scheduledTime));
+    // The health check runs even when the tick itself throws.
+    ctx.waitUntil(tick(env, controller.scheduledTime).finally(() => reportHealth(env, controller.scheduledTime)));
   },
 
   async fetch(request, env): Promise<Response> {

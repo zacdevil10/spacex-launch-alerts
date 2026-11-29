@@ -1,5 +1,6 @@
 import type { Env } from "./env";
 import { parseServiceAccount } from "./fcm";
+import { emailConfigured, findProblems, loadState } from "./health";
 import { Store } from "./store";
 
 /**
@@ -14,7 +15,19 @@ export async function status(env: Env, now: number): Promise<Response> {
     store.recentAlerts(20),
     store.lastPoll(),
   ]);
+  const state = await loadState(store, now);
+  const problems = await findProblems(store, env, now, state.liveSince);
   const body = {
+    health: {
+      ok: problems.length === 0,
+      emailConfigured: emailConfigured(env),
+      problems: problems.map((p) => ({
+        kind: p.kind,
+        title: p.title,
+        detail: p.detail,
+        since: state.problems[p.kind] ? new Date(state.problems[p.kind]!.since).toISOString() : null,
+      })),
+    },
     dryRun: env.DRY_RUN === "true",
     usingApiKey: Boolean(env.LL_API_KEY),
     canSend: parseServiceAccount(env.FCM_SERVICE_ACCOUNT) !== null,
