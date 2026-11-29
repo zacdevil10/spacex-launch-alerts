@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dueReminders } from "../src/reminders";
-import { MINUTE, at, launch } from "./helpers";
+import { at, launch, MINUTE } from "./helpers";
 
 const NET = "2026-12-01T12:00:00Z";
 const ids = (now: number, l = launch()) => dueReminders([l], now).map((x) => x.id);

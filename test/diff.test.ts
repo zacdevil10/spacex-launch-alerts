@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { detectChanges } from "../src/diff";
 import type { Launch } from "../src/model";
-import { DAY, HOUR, MINUTE, at, launch, shifted } from "./helpers";
+import { at, DAY, HOUR, launch, MINUTE, shifted } from "./helpers";
 
 const NET = "2026-12-01T12:00:00Z";
 
@@ -71,7 +71,11 @@ describe("detectChanges", () => {
   });
 
   it("carries the old time", () => {
-    const [change] = detectChanges(new Map([["launch-1", launch()]]), [launch({ net: shifted(NET, DAY) })], at(NET) - HOUR);
+    const [change] = detectChanges(
+      new Map([["launch-1", launch()]]),
+      [launch({ net: shifted(NET, DAY) })],
+      at(NET) - HOUR,
+    );
     expect(change.oldNet).toBe(NET);
     expect(change.launch.net).toBe("2026-12-02T12:00:00Z");
   });

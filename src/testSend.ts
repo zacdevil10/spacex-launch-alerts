@@ -1,9 +1,9 @@
-import { Topics, TEST_TOPIC_PREFIX } from "./config";
+import { TEST_TOPIC_PREFIX, Topics } from "./config";
 import type { Env } from "./env";
 import { FcmClient, parseServiceAccount } from "./fcm";
+import { isFinished } from "./model";
 import { type AlertPayload, PAYLOAD_VERSION } from "./payload";
 import { Store } from "./store";
-import { isFinished } from "./model";
 
 const TYPES = ["reminder", "scrub", "new_date"] as const;
 
@@ -12,7 +12,12 @@ const TYPES = ["reminder", "scrub", "new_date"] as const;
  * the app without waiting for a launch. It needs the X-Test-Secret header to match TEST_SECRET, and it only ever
  * sends to staging- topics, so real users never get a test alert.
  */
-export async function testSend(request: Request, env: Env, now: number, fetcher: typeof fetch = fetch): Promise<Response> {
+export async function testSend(
+  request: Request,
+  env: Env,
+  now: number,
+  fetcher: typeof fetch = fetch,
+): Promise<Response> {
   if (!env.TEST_SECRET) return new Response("Not found", { status: 404 });
   if (!(await secretMatches(request.headers.get("X-Test-Secret"), env.TEST_SECRET))) {
     return new Response("Forbidden", { status: 403 });
@@ -37,11 +42,17 @@ export async function testSend(request: Request, env: Env, now: number, fetcher:
   const wanted = new URL(request.url).searchParams.get("launch");
   if (wanted) {
     const launches = [...(await store.loadLaunches()).values()];
-    const launch = wanted === "next"
-      ? launches.filter((l) => !isFinished(l) && Date.parse(l.net) > now).sort((a, b) => Date.parse(a.net) - Date.parse(b.net))[0]
-      : launches.find((l) => l.id === wanted);
+    const launch =
+      wanted === "next"
+        ? launches
+            .filter((l) => !isFinished(l) && Date.parse(l.net) > now)
+            .sort((a, b) => Date.parse(a.net) - Date.parse(b.net))[0]
+        : launches.find((l) => l.id === wanted);
     if (!launch) {
-      return Response.json({ error: `no stored launch matches launch=${wanted}; the Worker may not have polled yet` }, { status: 404 });
+      return Response.json(
+        { error: `no stored launch matches launch=${wanted}; the Worker may not have polled yet` },
+        { status: 404 },
+      );
     }
     launchId = launch.id;
     name = launch.name;

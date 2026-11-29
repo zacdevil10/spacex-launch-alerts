@@ -25,7 +25,12 @@ describe("signJwt", () => {
       exp: NOW / 1000 + 3600,
     });
     const sig = Uint8Array.from(atob(signature.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
-    const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", publicKey, sig, new TextEncoder().encode(`${header}.${claims}`));
+    const valid = await crypto.subtle.verify(
+      "RSASSA-PKCS1-v1_5",
+      publicKey,
+      sig,
+      new TextEncoder().encode(`${header}.${claims}`),
+    );
     expect(valid).toBe(true);
   });
 
@@ -52,7 +57,13 @@ describe("FcmClient", () => {
       {
         url: "https://fcm.googleapis.com/v1/projects/spacex-test/messages:send",
         auth: "Bearer token-1",
-        body: { message: { topic: "staging-all-t1h", data: { v: "1", type: "reminder" }, android: { priority: "HIGH", ttl: "3600s" } } },
+        body: {
+          message: {
+            topic: "staging-all-t1h",
+            data: { v: "1", type: "reminder" },
+            android: { priority: "HIGH", ttl: "3600s" },
+          },
+        },
       },
     ]);
   });
@@ -70,7 +81,11 @@ describe("FcmClient", () => {
 
   it("doesn't reuse another service account's token after the key changes", async () => {
     const { account } = await fakeServiceAccount();
-    const other = { ...account, project_id: "spacex-other", client_email: "alerts@spacex-other.iam.gserviceaccount.com" };
+    const other = {
+      ...account,
+      project_id: "spacex-other",
+      client_email: "alerts@spacex-other.iam.gserviceaccount.com",
+    };
     const google = fakeGoogle();
     const store = new Store(env.DB);
     await new FcmClient(account, store, google.fetch).sendToTopic("t", {}, 60, NOW);
@@ -103,6 +118,8 @@ describe("parseServiceAccount", () => {
     expect(parseServiceAccount(undefined)).toBeNull();
     expect(parseServiceAccount("not json")).toBeNull();
     expect(parseServiceAccount(JSON.stringify({ project_id: "p" }))).toBeNull();
-    expect(parseServiceAccount(JSON.stringify({ project_id: "p", client_email: "e", private_key: "k" }))).not.toBeNull();
+    expect(
+      parseServiceAccount(JSON.stringify({ project_id: "p", client_email: "e", private_key: "k" })),
+    ).not.toBeNull();
   });
 });

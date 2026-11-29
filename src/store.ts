@@ -49,7 +49,14 @@ export class Store {
     return new Map(
       results.map((r) => [
         r.id,
-        { id: r.id, name: r.name, net: r.net, netPrecision: r.net_precision, status: r.status, rocketConfigId: r.rocket_config_id },
+        {
+          id: r.id,
+          name: r.name,
+          net: r.net,
+          netPrecision: r.net_precision,
+          status: r.status,
+          rocketConfigId: r.rocket_config_id,
+        },
       ]),
     );
   }
@@ -75,10 +82,17 @@ export class Store {
     const row = await this.db
       .prepare("SELECT at, http_status, retry_after_seconds FROM polls ORDER BY id DESC LIMIT 1")
       .first<{ at: string; http_status: number; retry_after_seconds: number | null }>();
-    return row ? { at: Date.parse(row.at), httpStatus: row.http_status, retryAfterSeconds: row.retry_after_seconds } : null;
+    return row
+      ? { at: Date.parse(row.at), httpStatus: row.http_status, retryAfterSeconds: row.retry_after_seconds }
+      : null;
   }
 
-  async recordPoll(now: number, httpStatus: number, retryAfterSeconds: number | null, launches: number | null): Promise<void> {
+  async recordPoll(
+    now: number,
+    httpStatus: number,
+    retryAfterSeconds: number | null,
+    launches: number | null,
+  ): Promise<void> {
     await this.db
       .prepare("INSERT INTO polls (at, http_status, retry_after_seconds, launches) VALUES (?, ?, ?, ?)")
       .bind(iso(now), httpStatus, retryAfterSeconds, launches)
@@ -134,7 +148,9 @@ export class Store {
 
   async putCached(key: string, value: string, expiresAt: number): Promise<void> {
     await this.db
-      .prepare("INSERT INTO cache (key, value, expires_at) VALUES (?, ?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value, expires_at = excluded.expires_at")
+      .prepare(
+        "INSERT INTO cache (key, value, expires_at) VALUES (?, ?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value, expires_at = excluded.expires_at",
+      )
       .bind(key, value, iso(expiresAt))
       .run();
   }
@@ -151,7 +167,10 @@ export class Store {
     ]);
   }
 
-  async pollStats(now: number, days: number): Promise<{ polls: number; throttled: number; failed: number; lastSuccess: string | null }> {
+  async pollStats(
+    now: number,
+    days: number,
+  ): Promise<{ polls: number; throttled: number; failed: number; lastSuccess: string | null }> {
     const since = iso(now - days * DAY_MS);
     const row = await this.db
       .prepare(
@@ -173,7 +192,9 @@ export class Store {
 
   async recentAlerts(limit: number): Promise<RecentAlert[]> {
     const { results } = await this.db
-      .prepare("SELECT launch_id, type, net, topic, created_at, sent_at, error FROM alerts ORDER BY created_at DESC LIMIT ?")
+      .prepare(
+        "SELECT launch_id, type, net, topic, created_at, sent_at, error FROM alerts ORDER BY created_at DESC LIMIT ?",
+      )
       .bind(limit)
       .all<RecentAlert>();
     return results;

@@ -45,6 +45,7 @@ export function parseUpcoming(body: unknown): Launch[] {
 
   const launches: Launch[] = [];
   for (const item of results) {
+    // biome-ignore lint/suspicious/noExplicitAny: an untyped API response, and every field is checked before use.
     const r = item as Record<string, any>;
     if (typeof r?.id !== "string" || typeof r.net !== "string" || typeof r.status?.id !== "number") continue;
     if (Number.isNaN(Date.parse(r.net))) continue;
