@@ -58,7 +58,13 @@ async function recordChange(store: Store, env: Env, change: Change, now: number)
   const topic = free ? env.TOPIC_PREFIX + Topics.changes : null;
   const payload = free
     ? changePayload(change as Change & { type: "scrub" | "new_date" }, now)
-    : { type: change.type, launch_id: change.launch.id, name: change.launch.name, net: change.launch.net, old_net: change.oldNet };
+    : {
+        type: change.type,
+        launch_id: change.launch.id,
+        name: change.launch.name,
+        net: change.launch.net,
+        old_net: change.oldNet,
+      };
 
   const isNew = await store.recordAlert(
     { launchId: change.launch.id, type: change.type, net: change.launch.net, topic, payload: JSON.stringify(payload) },
@@ -86,7 +92,13 @@ async function sendUnsent(store: Store, env: Env, now: number, fetcher: typeof f
 
   const account = parseServiceAccount(env.FCM_SERVICE_ACCOUNT);
   if (!account) {
-    console.error(JSON.stringify({ event: "send_skipped", reason: "FCM_SERVICE_ACCOUNT is missing or invalid", pending: pending.length }));
+    console.error(
+      JSON.stringify({
+        event: "send_skipped",
+        reason: "FCM_SERVICE_ACCOUNT is missing or invalid",
+        pending: pending.length,
+      }),
+    );
     return 0;
   }
   const fcm = new FcmClient(account, store, fetcher);
@@ -107,9 +119,13 @@ async function sendUnsent(store: Store, env: Env, now: number, fetcher: typeof f
     if (outcome.ok) {
       await store.markSent(alert, now);
       sent++;
-      console.log(JSON.stringify({ event: "sent", topic: alert.topic, type: payload.type, launch_id: payload.launch_id }));
+      console.log(
+        JSON.stringify({ event: "sent", topic: alert.topic, type: payload.type, launch_id: payload.launch_id }),
+      );
     } else {
-      console.error(JSON.stringify({ event: "send_failed", topic: alert.topic, status: outcome.status, error: outcome.error }));
+      console.error(
+        JSON.stringify({ event: "send_failed", topic: alert.topic, status: outcome.status, error: outcome.error }),
+      );
       // A 4xx other than 429 won't get better by retrying: record it so it isn't resent forever.
       if (!outcome.retry) await store.markFailed(alert, `HTTP ${outcome.status}: ${outcome.error}`);
     }

@@ -13,7 +13,11 @@ export function parseServiceAccount(json: string | undefined): ServiceAccount | 
   if (!json) return null;
   try {
     const parsed = JSON.parse(json);
-    if (typeof parsed.project_id === "string" && typeof parsed.client_email === "string" && typeof parsed.private_key === "string") {
+    if (
+      typeof parsed.project_id === "string" &&
+      typeof parsed.client_email === "string" &&
+      typeof parsed.private_key === "string"
+    ) {
       return parsed;
     }
   } catch {
@@ -22,9 +26,7 @@ export function parseServiceAccount(json: string | undefined): ServiceAccount | 
   return null;
 }
 
-export type SendResult =
-  | { ok: true }
-  | { ok: false; status: number; retry: boolean; error: string };
+export type SendResult = { ok: true } | { ok: false; status: number; retry: boolean; error: string };
 
 /**
  * Sends FCM HTTP v1 messages. Caches the Google access token in D1 for 55 minutes, so a run
@@ -82,7 +84,10 @@ export class FcmClient {
     if (response.ok) return { status: response.status, result: { ok: true } as SendResult };
     const text = (await response.text()).slice(0, 500);
     const retry = response.status === 429 || response.status >= 500;
-    return { status: response.status, result: { ok: false, status: response.status, retry, error: text } as SendResult };
+    return {
+      status: response.status,
+      result: { ok: false, status: response.status, retry, error: text } as SendResult,
+    };
   }
 
   private async accessToken(now: number): Promise<string> {
@@ -122,7 +127,10 @@ export async function signJwt(account: ServiceAccount, now: number): Promise<str
 }
 
 function pemToDer(pem: string): ArrayBuffer {
-  const base64 = pem.replace(/-----(BEGIN|END) PRIVATE KEY-----/g, "").replace(/\\n/g, "").replace(/\s+/g, "");
+  const base64 = pem
+    .replace(/-----(BEGIN|END) PRIVATE KEY-----/g, "")
+    .replace(/\\n/g, "")
+    .replace(/\s+/g, "");
   const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
   return bytes.buffer;
 }

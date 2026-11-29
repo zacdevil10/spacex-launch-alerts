@@ -7,13 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": [
-      "**",
-      "!test/fixtures",
-      "!samples",
-      "!package-lock.json",
-      "!**/*.md"
-    ]
+    "includes": ["**", "!test/fixtures", "!samples", "!package-lock.json", "!**/*.md"]
   },
   "formatter": {
     "enabled": true,
@@ -42,9 +36,7 @@
   },
   "overrides": [
     {
-      "includes": [
-        "test/**"
-      ],
+      "includes": ["test/**"],
       "linter": {
         "rules": {
           "style": {
