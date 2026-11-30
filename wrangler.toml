@@ -44,8 +44,8 @@ database_name = "spacex-launch-alerts-staging"
 database_id = "b184ccd2-d034-41b3-96b2-5174ebc490e7"
 migrations_dir = "migrations"
 
-# Production: the real Launch Library API. DRY_RUN stays "true" until sending is switched on,
-# which is how the free API is checked for throttling before any alert goes out.
+# Production: the real Launch Library API with the LL_API_KEY secret, sending to the prod
+# Firebase project's topics.
 [env.production]
 name = "spacex-launch-alerts"
 
@@ -53,7 +53,7 @@ name = "spacex-launch-alerts"
 crons = ["* * * * *"]
 
 [env.production.vars]
-DRY_RUN = "true"
+DRY_RUN = "false"
 LL_BASE_URL = "https://ll.thespacedevs.com/2.3.0/"
 TOPIC_PREFIX = ""
 

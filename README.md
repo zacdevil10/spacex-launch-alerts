@@ -32,9 +32,10 @@ away, and expires at launch time. Changes expire after 6 hours. Each alert is st
 from the database, so a failed send (FCM `429` or `5xx`) is retried on the next run for up to 30
 minutes. A rejected message is marked failed and not retried.
 
-**Dry run.** While `DRY_RUN` is `"true"` alerts are logged and stored but never sent. Staging
-sends; production stays in dry run for now. Production runs this way first, against the real API, to check whether the
-free limit of 15 calls an hour holds up from Cloudflare's shared IP addresses.
+**Dry run.** While `DRY_RUN` is `"true"` alerts are logged and stored but never sent. Both
+environments send. Production ran in dry run first, against the real API, which showed the free
+limit of 15 calls an hour doesn't hold up from Cloudflare's shared IP addresses, so production
+needs `LL_API_KEY`.
 
 `GET /status` shows the last poll, poll and throttle counts for the last day and fortnight, and
 the 20 most recent alerts. It is public and holds only public launch data.
@@ -70,7 +71,7 @@ This repo is public, so secrets never go in it.
     pasting it: `npx wrangler secret put FCM_SERVICE_ACCOUNT --env staging < key.json`, then
     delete the downloaded file. Without it alerts wait in the database unsent.
   - `TEST_SECRET`: any long random string, for `POST /test`. Optional.
-  - `LL_API_KEY`, optional. Without it the Worker uses the free API.
+  - `LL_API_KEY`, needed in production. Without it the Worker uses the free API, which staging can use against the development server.
 - Deploy credentials are GitHub Actions secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 - Turn on secret scanning and push protection under Settings, Code security.
 
