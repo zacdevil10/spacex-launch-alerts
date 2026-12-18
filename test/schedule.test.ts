@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pollInterval, shouldPoll } from "../src/schedule";
-import { HOUR, MINUTE, at, launch, shifted } from "./helpers";
+import { at, HOUR, launch, MINUTE, shifted } from "./helpers";
 
 const NOW = at("2026-12-01T12:00:00Z");
 
@@ -20,7 +20,9 @@ describe("pollInterval", () => {
   });
 
   it("polls every 5 minutes while any launch is on hold", () => {
-    expect(pollInterval([launch({ status: 5, net: shifted("2026-12-01T12:00:00Z", 5 * 24 * HOUR) })], NOW)).toBe(5 * MINUTE);
+    expect(pollInterval([launch({ status: 5, net: shifted("2026-12-01T12:00:00Z", 5 * 24 * HOUR) })], NOW)).toBe(
+      5 * MINUTE,
+    );
   });
 
   it("ignores launches without a firm time, and finished ones", () => {

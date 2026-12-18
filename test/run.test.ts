@@ -2,7 +2,7 @@ import { env } from "cloudflare:test";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { tick } from "../src/run";
 import { status } from "../src/status";
-import { MINUTE, DAY, fakeFetch, json, upcomingResponse } from "./helpers";
+import { DAY, fakeFetch, json, MINUTE, upcomingResponse } from "./helpers";
 
 // Times relative to the first launch in the saved response, USSF-380 at 2026-11-29T04:39:00Z.
 const FIRST_NET = Date.parse("2026-11-29T04:39:00Z");
@@ -34,7 +34,9 @@ describe("tick", () => {
     const result = await tick(env, now + 5 * MINUTE, fakeFetch(json(scrubbed)));
     expect(result.changes.map((c) => c.type)).toEqual(["scrub"]);
 
-    const alert = await env.DB.prepare("SELECT type, topic, sent_at, payload FROM alerts").first<Record<string, string | null>>();
+    const alert = await env.DB.prepare("SELECT type, topic, sent_at, payload FROM alerts").first<
+      Record<string, string | null>
+    >();
     expect(alert).toMatchObject({ type: "scrub", topic: "staging-all-changes", sent_at: null });
     expect(JSON.parse(alert!.payload!)).toMatchObject({
       v: "1",
@@ -44,7 +46,11 @@ describe("tick", () => {
       old_net: "2026-11-29T04:39:00Z",
     });
     expect(log).toHaveBeenCalledOnce();
-    expect(JSON.parse(log.mock.calls[0][0] as string)).toMatchObject({ event: "alert", dryRun: true, topic: "staging-all-changes" });
+    expect(JSON.parse(log.mock.calls[0][0] as string)).toMatchObject({
+      event: "alert",
+      dryRun: true,
+      topic: "staging-all-changes",
+    });
 
     // Seen again unchanged: no second alert.
     await tick(env, now + 10 * MINUTE, fakeFetch(json(scrubbed)));

@@ -54,8 +54,8 @@ migrations_dir = "migrations"
 [[env.staging.send_email]]
 name = "HEALTH_EMAIL"
 
-# Production: the real Launch Library API. DRY_RUN stays "true" until sending is switched on,
-# which is how the free API is checked for throttling before any alert goes out.
+# Production: the real Launch Library API with the LL_API_KEY secret, sending to the prod
+# Firebase project's topics.
 [env.production]
 name = "spacex-launch-alerts"
 
@@ -63,7 +63,7 @@ name = "spacex-launch-alerts"
 crons = ["* * * * *"]
 
 [env.production.vars]
-DRY_RUN = "true"
+DRY_RUN = "false"
 ENV_NAME = "production"
 LL_BASE_URL = "https://ll.thespacedevs.com/2.3.0/"
 TOPIC_PREFIX = ""

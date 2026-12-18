@@ -10,7 +10,9 @@ export async function fakeServiceAccount(): Promise<{ account: ServiceAccount; p
   const der = new Uint8Array((await crypto.subtle.exportKey("pkcs8", pair.privateKey)) as ArrayBuffer);
   let binary = "";
   for (const b of der) binary += String.fromCharCode(b);
-  const body = btoa(binary).match(/.{1,64}/g)!.join("\n");
+  const body = btoa(binary)
+    .match(/.{1,64}/g)!
+    .join("\n");
   return {
     account: {
       project_id: "spacex-test",
@@ -36,7 +38,7 @@ export function fakeGoogle(fallback?: typeof fetch): FakeGoogle {
     messages: [],
     fcmStatuses: [],
     // Like the Workers runtime's fetch, it refuses to be called as a method of another object.
-    fetch: (async function (this: unknown, input: RequestInfo | URL, init?: RequestInit) {
+    fetch: async function (this: unknown, input: RequestInfo | URL, init?: RequestInit) {
       if (this !== undefined && this !== globalThis) throw new TypeError("Illegal invocation");
       const request = new Request(input, init);
       if (request.url === "https://oauth2.googleapis.com/token") {
@@ -44,13 +46,19 @@ export function fakeGoogle(fallback?: typeof fetch): FakeGoogle {
         return Response.json({ access_token: `token-${google.tokenRequests}`, expires_in: 3599, token_type: "Bearer" });
       }
       if (request.url.startsWith("https://fcm.googleapis.com/")) {
-        google.messages.push({ url: request.url, auth: request.headers.get("Authorization"), body: await request.json() });
+        google.messages.push({
+          url: request.url,
+          auth: request.headers.get("Authorization"),
+          body: await request.json(),
+        });
         const status = google.fcmStatuses.shift() ?? 200;
-        return status === 200 ? Response.json({ name: "projects/spacex-test/messages/1" }) : new Response("error", { status });
+        return status === 200
+          ? Response.json({ name: "projects/spacex-test/messages/1" })
+          : new Response("error", { status });
       }
       if (fallback) return fallback(input, init);
       throw new Error(`unexpected request to ${request.url}`);
-    }) as typeof fetch,
+    } as typeof fetch,
   };
   return google;
 }

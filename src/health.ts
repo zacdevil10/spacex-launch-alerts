@@ -54,7 +54,9 @@ export async function findProblems(store: Store, env: Env, now: number, liveSinc
   const polls = await store.pollHealth(now - POLL_STALE_MS);
   if (polls.stale) {
     const hours = Math.round(POLL_STALE_MS / 3_600_000);
-    const last = polls.lastSuccess ? `The last successful poll was at ${polls.lastSuccess}.` : "No poll has succeeded yet.";
+    const last = polls.lastSuccess
+      ? `The last successful poll was at ${polls.lastSuccess}.`
+      : "No poll has succeeded yet.";
     const recent =
       polls.recentPolls === 0
         ? `No poll was even attempted in the last ${hours} hours.`
@@ -113,10 +115,14 @@ export async function reportHealth(env: Env, now: number, notify: Notifier = ema
       if (!known) {
         const ok = await notify(`[${label}] Launch alerts: ${problem.title}`, body(problem.detail, label));
         state.problems[problem.kind] = { since: now, notifiedAt: ok ? now : null, attemptedAt: now };
-        console.error(JSON.stringify({ event: "health_problem", kind: problem.kind, title: problem.title, notified: ok }));
+        console.error(
+          JSON.stringify({ event: "health_problem", kind: problem.kind, title: problem.title, notified: ok }),
+        );
       } else {
         const due =
-          known.notifiedAt === null ? now - known.attemptedAt >= HEALTH_RETRY_MS : now - known.notifiedAt >= HEALTH_REMINDER_MS;
+          known.notifiedAt === null
+            ? now - known.attemptedAt >= HEALTH_RETRY_MS
+            : now - known.notifiedAt >= HEALTH_REMINDER_MS;
         if (!due) continue;
         const text = `${problem.detail}\n\nThis has been going on since ${iso(known.since)}.`;
         const ok = await notify(`[${label}] Launch alerts, still broken: ${problem.title}`, body(text, label));
@@ -127,13 +133,18 @@ export async function reportHealth(env: Env, now: number, notify: Notifier = ema
 
     for (const kind of Object.keys(state.problems) as ProblemKind[]) {
       if (problems.some((p) => p.kind === kind)) continue;
-      const known = state.problems[kind]!;
+      const known = state.problems[kind];
+      if (!known) continue;
       delete state.problems[kind];
       console.log(JSON.stringify({ event: "health_recovered", kind }));
       // Only say "recovered" if the problem was reported in the first place.
       if (known.notifiedAt !== null) {
-        const what = kind === "polling" ? "Launch Library polls are succeeding again." : "No alert has failed to send recently.";
-        await notify(`[${label}] Launch alerts: ${kind} recovered`, body(`${what} The problem started at ${iso(known.since)}.`, label));
+        const what =
+          kind === "polling" ? "Launch Library polls are succeeding again." : "No alert has failed to send recently.";
+        await notify(
+          `[${label}] Launch alerts: ${kind} recovered`,
+          body(`${what} The problem started at ${iso(known.since)}.`, label),
+        );
       }
     }
 
@@ -160,16 +171,14 @@ export function emailConfigured(env: Env): boolean {
  */
 export function emailNotifier(env: Env): Notifier {
   return async (subject, text) => {
-    if (!emailConfigured(env)) return true;
+    const { HEALTH_EMAIL: binding, HEALTH_EMAIL_FROM: from, HEALTH_EMAIL_TO: to } = env;
+    if (!binding || !from || !to) return true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const timeout = new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(new Error("timed out")), HEALTH_EMAIL_TIMEOUT_MS);
       });
-      await Promise.race([
-        env.HEALTH_EMAIL!.send({ from: env.HEALTH_EMAIL_FROM!, to: env.HEALTH_EMAIL_TO!, subject, text }),
-        timeout,
-      ]);
+      await Promise.race([binding.send({ from, to, subject, text }), timeout]);
       return true;
     } catch (e) {
       console.error(JSON.stringify({ event: "health_email_failed", error: String(e) }));

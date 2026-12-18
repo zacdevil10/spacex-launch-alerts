@@ -33,13 +33,26 @@ afterEach(() => vi.restoreAllMocks());
 /** Records a poll every 15 minutes from [from] to [to], all answering [httpStatus]. */
 async function polls(from: number, to: number, httpStatus: number): Promise<void> {
   const store = new Store(env.DB);
-  for (let t = from; t <= to; t += 15 * MINUTE) await store.recordPoll(t, httpStatus, null, httpStatus === 200 ? 10 : null);
+  for (let t = from; t <= to; t += 15 * MINUTE)
+    await store.recordPoll(t, httpStatus, null, httpStatus === 200 ? 10 : null);
 }
 
-async function alert(createdAt: number, fields: { sentAt?: number; error?: string; topic?: string | null } = {}): Promise<void> {
+async function alert(
+  createdAt: number,
+  fields: { sentAt?: number; error?: string; topic?: string | null } = {},
+): Promise<void> {
   const iso = (ms: number) => new Date(ms).toISOString();
-  await env.DB.prepare("INSERT INTO alerts (launch_id, type, net, topic, payload, created_at, sent_at, error) VALUES (?, 'scrub', ?, ?, '{}', ?, ?, ?)")
-    .bind(`launch-${createdAt}`, iso(createdAt), fields.topic === undefined ? "staging-all-changes" : fields.topic, iso(createdAt), fields.sentAt ? iso(fields.sentAt) : null, fields.error ?? null)
+  await env.DB.prepare(
+    "INSERT INTO alerts (launch_id, type, net, topic, payload, created_at, sent_at, error) VALUES (?, 'scrub', ?, ?, '{}', ?, ?, ?)",
+  )
+    .bind(
+      `launch-${createdAt}`,
+      iso(createdAt),
+      fields.topic === undefined ? "staging-all-changes" : fields.topic,
+      iso(createdAt),
+      fields.sentAt ? iso(fields.sentAt) : null,
+      fields.error ?? null,
+    )
     .run();
 }
 
@@ -157,15 +170,30 @@ describe("health: email, /status and /test", () => {
 
   it("sends through the binding with the configured addresses", async () => {
     const send = vi.fn(async () => ({ messageId: "1" }));
-    const ok = await emailNotifier({ ...env, ...addresses, HEALTH_EMAIL: binding(send as SendEmail["send"]) })("Subject", "Body");
+    const ok = await emailNotifier({ ...env, ...addresses, HEALTH_EMAIL: binding(send as SendEmail["send"]) })(
+      "Subject",
+      "Body",
+    );
     expect(ok).toBe(true);
-    expect(send).toHaveBeenCalledWith({ from: "alerts@example.com", to: "me@example.com", subject: "Subject", text: "Body" });
+    expect(send).toHaveBeenCalledWith({
+      from: "alerts@example.com",
+      to: "me@example.com",
+      subject: "Subject",
+      text: "Body",
+    });
   });
 
   it("reports failure when the binding throws, and does nothing without addresses", async () => {
-    const failing = binding((async () => { throw new Error("destination address not verified"); }) as SendEmail["send"]);
+    const failing = binding((async () => {
+      throw new Error("destination address not verified");
+    }) as SendEmail["send"]);
     expect(await emailNotifier({ ...env, ...addresses, HEALTH_EMAIL: failing })("s", "t")).toBe(false);
-    expect(await emailNotifier({ ...env, HEALTH_EMAIL: failing, HEALTH_EMAIL_FROM: undefined, HEALTH_EMAIL_TO: undefined })("s", "t")).toBe(true);
+    expect(
+      await emailNotifier({ ...env, HEALTH_EMAIL: failing, HEALTH_EMAIL_FROM: undefined, HEALTH_EMAIL_TO: undefined })(
+        "s",
+        "t",
+      ),
+    ).toBe(true);
   });
 
   it("shows current problems on /status without any address", async () => {
@@ -173,18 +201,24 @@ describe("health: email, /status and /test", () => {
     await reportHealth({ ...env, ...addresses }, NOW, notify);
     const text = await (await status({ ...env, ...addresses }, NOW + MINUTE)).text();
     const body = JSON.parse(text);
-    expect(body.health).toMatchObject({ ok: false, problems: [{ kind: "polling", since: "2026-11-29T12:00:00.000Z" }] });
+    expect(body.health).toMatchObject({
+      ok: false,
+      problems: [{ kind: "polling", since: "2026-11-29T12:00:00.000Z" }],
+    });
     expect(text).not.toContain("example.com");
   });
 
   it("POST /test?type=health sends a sample email", async () => {
     const send = vi.fn(async () => ({ messageId: "1" }));
-    const request = () => new Request("https://worker/test?type=health", { method: "POST", headers: { "X-Test-Secret": "s3cret" } });
+    const request = () =>
+      new Request("https://worker/test?type=health", { method: "POST", headers: { "X-Test-Secret": "s3cret" } });
     const base = { ...env, TEST_SECRET: "s3cret" };
     const withEmail = { ...base, ...addresses, HEALTH_EMAIL: binding(send as SendEmail["send"]) };
     expect((await testSend(request(), withEmail, NOW)).status).toBe(200);
     expect(send).toHaveBeenCalledOnce();
-    expect((await testSend(request(), { ...base, HEALTH_EMAIL_TO: undefined, HEALTH_EMAIL_FROM: undefined }, NOW)).status).toBe(503);
+    expect(
+      (await testSend(request(), { ...base, HEALTH_EMAIL_TO: undefined, HEALTH_EMAIL_FROM: undefined }, NOW)).status,
+    ).toBe(503);
   });
 });
 
@@ -210,6 +244,8 @@ describe("fetch timeouts", () => {
 
   it("gives up on a Google token request that hangs", async () => {
     const { account } = await fakeServiceAccount();
-    await expect(new FcmClient(account, new Store(env.DB), hanging, 20).sendToTopic("t", {}, 60, NOW)).rejects.toThrow();
+    await expect(
+      new FcmClient(account, new Store(env.DB), hanging, 20).sendToTopic("t", {}, 60, NOW),
+    ).rejects.toThrow();
   });
 });

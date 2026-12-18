@@ -4,7 +4,7 @@ import type { Env } from "../src/env";
 import { tick } from "../src/run";
 import { testSend } from "../src/testSend";
 import { fakeGoogle, fakeServiceAccount } from "./fakeGoogle";
-import { MINUTE, json, upcomingResponse } from "./helpers";
+import { json, MINUTE, upcomingResponse } from "./helpers";
 
 // The first launch in the saved response: USSF-380, Go, to the minute.
 const NET = Date.parse("2026-11-29T04:39:00Z");

@@ -25,7 +25,7 @@ export async function status(env: Env, now: number): Promise<Response> {
         kind: p.kind,
         title: p.title,
         detail: p.detail,
-        since: state.problems[p.kind] ? new Date(state.problems[p.kind]!.since).toISOString() : null,
+        since: toIso(state.problems[p.kind]?.since),
       })),
     },
     dryRun: env.DRY_RUN === "true",
@@ -42,4 +42,8 @@ export async function status(env: Env, now: number): Promise<Response> {
 
 function percent(part: number, whole: number): number {
   return whole === 0 ? 0 : Math.round((part / whole) * 1000) / 10;
+}
+
+function toIso(ms: number | undefined): string | null {
+  return ms === undefined ? null : new Date(ms).toISOString();
 }
