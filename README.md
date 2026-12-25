@@ -40,6 +40,29 @@ needs `LL_API_KEY`.
 `GET /status` shows the last poll, poll and throttle counts for the last day and fortnight, and
 the 20 most recent alerts. It is public and holds only public launch data.
 
+**Health alerts.** Every run also checks the Worker's own health and emails about two problems:
+
+- no Launch Library poll has succeeded for 2 hours (long throttling, an outage, timeouts or bad
+  responses). This is checked in dry run too.
+- alerts could not be sent: FCM rejected one, one was still unsent when the 30 minute retry
+  window ran out, or `FCM_SERVICE_ACCOUNT` is missing while sending is on.
+
+It sends one email when a problem starts, a reminder every 24 hours while it lasts, and one when
+it clears. Current problems also show under `health` on `/status`. The email goes through
+Cloudflare's `send_email` binding, which is free and needs, once:
+
+1. a domain on the same Cloudflare account with Email Routing turned on,
+2. the address the emails go to added and verified under Email Routing, Destination addresses,
+3. two Worker secrets per environment (secrets, because this repo is public):
+   `npx wrangler secret put HEALTH_EMAIL_FROM --env staging` (any address on that domain, for
+   example `launch-alerts@yourdomain`) and `npx wrangler secret put HEALTH_EMAIL_TO --env staging`.
+
+Until both secrets are set no email is sent and problems only appear in the logs and on
+`/status`. `POST /test?type=health` sends a sample email to check the setup.
+
+Requests to Launch Library, Google and FCM time out after 10 seconds and are retried on the next
+run. If the cron itself stops running, nothing here can report it.
+
 `POST /test?type=reminder|scrub|new_date` sends a sample alert, to the `staging-` topics only,
 so a dev build can be tested without waiting for a launch. Add `&launch=next` to use the soonest
 upcoming launch the Worker has stored (or `&launch=<id>` for a given one), so tapping the alert
@@ -71,6 +94,7 @@ This repo is public, so secrets never go in it.
     pasting it: `npx wrangler secret put FCM_SERVICE_ACCOUNT --env staging < key.json`, then
     delete the downloaded file. Without it alerts wait in the database unsent.
   - `TEST_SECRET`: any long random string, for `POST /test`. Optional.
+  - `HEALTH_EMAIL_FROM` and `HEALTH_EMAIL_TO`: see Health alerts above. Optional.
   - `LL_API_KEY`, needed in production. Without it the Worker uses the free API, which staging can use against the development server.
 - Deploy credentials are GitHub Actions secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 - Turn on secret scanning and push protection under Settings, Code security.

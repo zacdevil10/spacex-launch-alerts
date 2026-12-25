@@ -5,3 +5,6 @@ LL_API_KEY=
 FCM_SERVICE_ACCOUNT=
 # Any long random string. Turns on POST /test.
 TEST_SECRET=
+# Health emails: sender on your Email Routing domain, and the verified address they go to.
+HEALTH_EMAIL_FROM=
+HEALTH_EMAIL_TO=
